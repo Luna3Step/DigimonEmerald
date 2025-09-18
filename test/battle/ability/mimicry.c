@@ -66,8 +66,8 @@ SINGLE_BATTLE_TEST("Mimicry restores the battler's types when terrain is removed
         case MOVE_MISTY_TERRAIN:    MESSAGE("The mist disappeared from the battlefield."); break;
         }
     } THEN {
-        EXPECT_EQ(gBattleMons[B_POSITION_OPPONENT_LEFT].types[0], TYPE_GROUND);
-        EXPECT_EQ(gBattleMons[B_POSITION_OPPONENT_LEFT].types[1], TYPE_STEEL);
+        EXPECT_EQ(gBattleMons[B_POSITION_OPPONENT_LEFT].types[0], TYPE_EARTH);
+        EXPECT_EQ(gBattleMons[B_POSITION_OPPONENT_LEFT].types[1], TYPE_MACHINE);
     }
 }
 

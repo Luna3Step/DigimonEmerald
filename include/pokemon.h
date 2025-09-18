@@ -393,6 +393,12 @@ struct EvolutionParam
     u16 arg1;
     u16 arg2;
     u16 arg3;
+    u16 arg4;
+    u16 arg5;
+    u16 arg6;
+    u16 arg7;
+    u16 arg8;
+    u16 arg9;
 };
 
 struct Evolution

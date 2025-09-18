@@ -490,7 +490,7 @@ bool32 IsBattlerTrapped(u32 battlerAtk, u32 battlerDef)
         && IsBattlerGrounded(battlerAtk))
         return TRUE;
     if (AI_IsAbilityOnSide(battlerAtk, ABILITY_MAGNET_PULL)
-        && IS_BATTLER_OF_TYPE(battlerAtk, TYPE_STEEL))
+        && IS_BATTLER_OF_TYPE(battlerAtk, TYPE_MACHINE))
         return TRUE;
 
     return FALSE;
@@ -2042,7 +2042,7 @@ bool32 CanLowerStat(u32 battlerAtk, u32 battlerDef, struct AiLogicData *aiData, 
 
     if (!DoesBattlerIgnoreAbilityChecks(battlerAtk, abilityAtk, move))
     {
-        if (IS_BATTLER_OF_TYPE(battlerDef, TYPE_GRASS) && AI_IsAbilityOnSide(battlerDef, ABILITY_FLOWER_VEIL))
+        if (IS_BATTLER_OF_TYPE(battlerDef, TYPE_PLANT) && AI_IsAbilityOnSide(battlerDef, ABILITY_FLOWER_VEIL))
             return FALSE;
 
         switch (aiData->abilities[battlerDef])

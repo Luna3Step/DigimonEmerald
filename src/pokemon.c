@@ -66,7 +66,7 @@
 #include "constants/union_room.h"
 #include "constants/weather.h"
 #include "wild_encounter.h"
-#include <stdbool.h>
+#include "stdbool.h"
 
 u16 GetMonStatValue(struct Pokemon *mon, u8 statId);
 
@@ -126,9 +126,8 @@ static const struct CombinedMove sCombinedMoves[2] =
 static const enum NationalDexOrder sHoennToNationalOrder[HOENN_DEX_COUNT - 1] =
 {
     HOENN_TO_NATIONAL(TREECKO),
-    HOENN_TO_NATIONAL(AGUMON),
     HOENN_TO_NATIONAL(GROVYLE),
-    HOENN_TO_NATIONAL(KOROMON),
+    HOENN_TO_NATIONAL(SCEPTILE),
     HOENN_TO_NATIONAL(TORCHIC),
     HOENN_TO_NATIONAL(COMBUSKEN),
     HOENN_TO_NATIONAL(BLAZIKEN),
@@ -4727,66 +4726,68 @@ bool32 DoesMonMeetAdditionalConditions(struct Pokemon *mon, const struct Evoluti
                     *canStopEvo = FALSE;
             }
             break;
-        case EVO_SADNESS:
-                if (evolutions[i].param >=friendship)
-                    targetSpecies = evolutions[i].targetSpecies;
+        case IF_SADNESS:
+                if (params[i].arg1 >=friendship)
+                    currentCondition = TRUE;
                 break;
-        case EVO_STAT_BASED:
+        case IF_STAT_BASED:
                 bool statsPass = TRUE;
 
-                if (evolutions[i].stat1Id < NUM_STATS)
+                if (params[i].arg1 < NUM_STATS)
                 {
-                    u16 statValue = GetMonStatValue(mon, evolutions[i].stat1Id);
-                    if (statValue < evolutions[i].stat1Min)
+                    u16 statValue = GetMonStatValue(mon, params[i].arg1);
+                    if (statValue < params[i].arg2)
                         statsPass = FALSE;
                 }
 
-                if (evolutions[i].stat2Id < NUM_STATS)
+                if (params[i].arg3 < NUM_STATS)
                 {
-                    u16 statValue = GetMonStatValue(mon, evolutions[i].stat2Id);
-                    if (statValue < evolutions[i].stat2Min)
+                    u16 statValue = GetMonStatValue(mon, params[i].arg3);
+                    if (statValue < params[i].arg4)
                         statsPass = FALSE;
                 }
 
-                if (evolutions[i].stat3Id < NUM_STATS)
+                if (params[i].arg5 < NUM_STATS)
                 {
-                    u16 statValue = GetMonStatValue(mon, evolutions[i].stat3Id);
-                    if (statValue < evolutions[i].stat3Min)
+                    u16 statValue = GetMonStatValue(mon, params[i].arg5);
+                    if (statValue < params[i].arg6)
                         statsPass = FALSE;
                 }
+
 
                 if (statsPass)
                 {
                     u16 friendshipCheck = GetMonData(mon, MON_DATA_FRIENDSHIP, NULL);
                     u16 heldItemCheck = GetMonData(mon, MON_DATA_HELD_ITEM, NULL);
 
-                    if (friendshipCheck >= evolutions[i].friendshipMin
-                        && friendshipCheck <= evolutions[i].friendshipMax
-                        && (evolutions[i].heldItem == ITEM_NONE || heldItemCheck == evolutions[i].heldItem))
+                    if (friendshipCheck >= params[i].arg7
+                        && friendshipCheck <= params[i].arg8
+                        && (params[i].arg9 == ITEM_NONE || heldItemCheck == params[i].arg9))
                     {
-                        targetSpecies = evolutions[i].targetSpecies;
+                        currentCondition = TRUE;
                     }
                 }
-            }
-    case CONDITIONS_END:
-        break;
-    }
-
-    // check if an evolution is about to happen and items should be removed
-    if (evoState == DO_EVO)
-    {
-        if (removeHoldItem)
-        {
-            u32 heldItem = ITEM_NONE;
-            SetMonData(mon, MON_DATA_HELD_ITEM, &heldItem);
+            break;
+        case CONDITIONS_END:
+            break;
         }
 
-        if (removeBagItem != ITEM_NONE)
-            RemoveBagItem(removeBagItem, removeBagItemCount);
-    }
+        // check if an evolution is about to happen and items should be removed
+        if (evoState == DO_EVO)
+        {
+            if (removeHoldItem)
+            {
+                u32 heldItem = ITEM_NONE;
+                SetMonData(mon, MON_DATA_HELD_ITEM, &heldItem);
+            }
 
-    if (currentCondition == FALSE)
-        return FALSE;
+            if (removeBagItem != ITEM_NONE)
+                RemoveBagItem(removeBagItem, removeBagItemCount);
+        }
+
+        if (currentCondition == FALSE)
+            return FALSE;
+    }
 
     return TRUE;
 }

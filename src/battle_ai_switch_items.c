@@ -1540,24 +1540,6 @@ static u32 GetFirstNonIvalidMon(u32 firstId, u32 lastId, u32 invalidMons, u32 ba
     return PARTY_SIZE;
 }
 
-static u32 GetFirstNonIvalidMon(u32 firstId, u32 lastId, u32 invalidMons, u32 battlerIn1, u32 battlerIn2)
-{
-    if (!IsDoubleBattle())
-        return PARTY_SIZE;
-
-    if (PARTY_SIZE != gBattleStruct->monToSwitchIntoId[battlerIn1]
-     && PARTY_SIZE != gBattleStruct->monToSwitchIntoId[battlerIn2])
-        return PARTY_SIZE;
-
-    for (u32 chosenMonId = (lastId-1); chosenMonId >= firstId; chosenMonId--)
-    {
-        if ((1 << (chosenMonId)) & invalidMons)
-            continue;
-        return chosenMonId; // first non invalid mon found
-    }
-    return PARTY_SIZE;
-}
-
 bool32 IsMonGrounded(u16 heldItemEffect, u32 ability, u8 type1, u8 type2, u8 type3)
 {
     // List that makes mon not grounded
@@ -1644,18 +1626,18 @@ static s32 GetSwitchinWeatherImpact(void)
         if (holdEffect != HOLD_EFFECT_SAFETY_GOGGLES && ability != ABILITY_MAGIC_GUARD && ability != ABILITY_OVERCOAT)
         {
             if ((gBattleWeather & B_WEATHER_HAIL)
-             && (gAiLogicData->switchinCandidate.battleMon.types[0] != TYPE_ICE || gAiLogicData->switchinCandidate.battleMon.types[1] != TYPE_ICE || AI_DATA->switchinCandidate.battleMon.types[2] != TYPE_ICE)
+             && (gAiLogicData->switchinCandidate.battleMon.types[0] != TYPE_ICE || gAiLogicData->switchinCandidate.battleMon.types[1] != TYPE_ICE || gAiLogicData->switchinCandidate.battleMon.types[2] != TYPE_ICE)
              && ability != ABILITY_SNOW_CLOAK && ability != ABILITY_ICE_BODY)
             {
                 weatherImpact = maxHP / 16;
                 if (weatherImpact == 0)
                     weatherImpact = 1;
             }
-            else if ((gBattleWeather & B_WEATHER_SANDSTORM) && (AI_DATA->switchinCandidate.battleMon.types[0] != TYPE_EARTH 
+            else if ((gBattleWeather & B_WEATHER_SANDSTORM) && (gAiLogicData->switchinCandidate.battleMon.types[0] != TYPE_EARTH 
                 && gAiLogicData->switchinCandidate.battleMon.types[1] != TYPE_EARTH && gAiLogicData->switchinCandidate.battleMon.types[2] != TYPE_EARTH
                 && gAiLogicData->switchinCandidate.battleMon.types[0] != TYPE_BEAST && gAiLogicData->switchinCandidate.battleMon.types[1] != TYPE_BEAST
-                && gAiLogicData->switchinCandidate.battleMon.types[2] != TYPE_MACHINE && AI_DATA->switchinCandidate.battleMon.types[0] != TYPE_MACHINE
-                && gAiLogicData->switchinCandidate.battleMon.types[1] != TYPE_MACHINE && AI_DATA->switchinCandidate.battleMon.types[2] != TYPE_MACHINE
+                && gAiLogicData->switchinCandidate.battleMon.types[2] != TYPE_MACHINE && gAiLogicData->switchinCandidate.battleMon.types[0] != TYPE_MACHINE
+                && gAiLogicData->switchinCandidate.battleMon.types[1] != TYPE_MACHINE && gAiLogicData->switchinCandidate.battleMon.types[2] != TYPE_MACHINE
                 && ability != ABILITY_SAND_VEIL && ability != ABILITY_SAND_RUSH && ability != ABILITY_SAND_FORCE))
             {
                 weatherImpact = maxHP / 16;
@@ -1706,7 +1688,7 @@ static u32 GetSwitchinRecurringHealing(void)
     // Items
     if (ability != ABILITY_KLUTZ)
     {
-        if (holdEffect == HOLD_EFFECT_BLACK_SLUDGE && (gAiLogicData->switchinCandidate.battleMon.types[0] == TYPE_FILTH || gAiLogicData->switchinCandidate.battleMon.types[1] == TYPE_FILTH || AI_DATA->switchinCandidate.battleMon.types[2] == TYPE_FILTH))
+        if (holdEffect == HOLD_EFFECT_BLACK_SLUDGE && (gAiLogicData->switchinCandidate.battleMon.types[0] == TYPE_FILTH || gAiLogicData->switchinCandidate.battleMon.types[1] == TYPE_FILTH || gAiLogicData->switchinCandidate.battleMon.types[2] == TYPE_FILTH))
         {
             recurringHealing = maxHP / 16;
             if (recurringHealing == 0)
@@ -1740,7 +1722,7 @@ static u32 GetSwitchinRecurringDamage(void)
     // Items
     if (ability != ABILITY_MAGIC_GUARD && ability != ABILITY_KLUTZ)
     {
-        if (holdEffect == HOLD_EFFECT_BLACK_SLUDGE && gAiLogicData->switchinCandidate.battleMon.types[0] != TYPE_FILTH && gAiLogicData->switchinCandidate.battleMon.types[1] != TYPE_FILTH && AI_DATA->switchinCandidate.battleMon.types[2] != TYPE_FILTH)
+        if (holdEffect == HOLD_EFFECT_BLACK_SLUDGE && gAiLogicData->switchinCandidate.battleMon.types[0] != TYPE_FILTH && gAiLogicData->switchinCandidate.battleMon.types[1] != TYPE_FILTH && gAiLogicData->switchinCandidate.battleMon.types[2] != TYPE_FILTH)
         {
             passiveDamage = maxHP / 8;
             if (passiveDamage == 0)
@@ -1967,7 +1949,7 @@ static u32 GetBattleMonTypeMatchup(struct BattlePokemon opposingBattleMon, struc
     {
         typeEffectiveness2 = uq4_12_multiply(typeEffectiveness2, (GetTypeModifier(atkType2, defType1)));
     if (atkType3 != atkType1 && atkType3 != atkType2)
-        typeEffectiveness = uq4_12_multiply(typeEffectiveness, (GetTypeModifier(atkType3, defType1)));
+        typeEffectiveness2 = uq4_12_multiply(typeEffectiveness1, (GetTypeModifier(atkType3, defType1)));
         if (defType2 != defType1)
             typeEffectiveness2 = uq4_12_multiply(typeEffectiveness2, (GetTypeModifier(atkType2, defType2)));
         if (typeEffectiveness2 == 0) // Immunity
@@ -1977,15 +1959,15 @@ static u32 GetBattleMonTypeMatchup(struct BattlePokemon opposingBattleMon, struc
     {
         typeEffectiveness2 = typeEffectiveness1;
         if (atkType3 != atkType1 && atkType3 != atkType2)
-            typeEffectiveness = uq4_12_multiply(typeEffectiveness, (GetTypeModifier(atkType3, defType2)));
+            typeEffectiveness1 = uq4_12_multiply(typeEffectiveness1, (GetTypeModifier(atkType3, defType2)));
     }
     if (defType3 != defType1 && defType3 != defType2)
     {
-        typeEffectiveness = uq4_12_multiply(typeEffectiveness, (GetTypeModifier(atkType1, defType2)));
+        typeEffectiveness1 = uq4_12_multiply(typeEffectiveness1, (GetTypeModifier(atkType1, defType2)));
         if (atkType2 != atkType1)
-            typeEffectiveness = uq4_12_multiply(typeEffectiveness, (GetTypeModifier(atkType2, defType3)));
+            typeEffectiveness1 = uq4_12_multiply(typeEffectiveness1, (GetTypeModifier(atkType2, defType3)));
         if (atkType3 != atkType1 && atkType3 != atkType2)
-            typeEffectiveness = uq4_12_multiply(typeEffectiveness, (GetTypeModifier(atkType3, defType3)));
+            typeEffectiveness1 = uq4_12_multiply(typeEffectiveness1, (GetTypeModifier(atkType3, defType3)));
     }
 
     return typeEffectiveness1 + typeEffectiveness2;
